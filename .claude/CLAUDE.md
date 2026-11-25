@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 u-choose is a group restaurant picker: users join a session and swipe on nearby restaurants Tinder-style, and the results are ranked by vote. It is a web app, with Tauri v2 used only as a shell for Android/iOS/desktop. Frontend: React Router v7 (SPA mode, `ssr: false`), MUI + Toolpad Core. Backend: Firebase (Auth + Realtime Database). The Rust side (`backend/`) is still essentially the Tauri template; all application logic lives in `frontend/src/`.
 
-The product roadmap, key decisions and open questions are in [docs/overview.md](docs/overview.md). Read it before starting feature work, and keep its checkboxes and decisions up to date.
+The product roadmap, key decisions and open questions are in [.claude/docs/overview.md](docs/overview.md). Read it before starting feature work, and keep its checkboxes and decisions up to date.
 
 ## Commands
 
@@ -39,7 +39,7 @@ CI (`.github/workflows/validate.yml`, on PRs to `develop`/`release`) runs typech
 
 ## Conventions and release
 
-- Commits follow Conventional Commits, configured in `commitlint.config.ts`; there are no git hooks, so run `yarn commitlint --last` to check. The allowed types include a custom `break` type, which triggers a major release.
+- Commits follow Conventional Commits, configured in `commitlint.config.ts`; there are no git hooks, so run `yarn commitlint --last` to check. Mark breaking changes with a `BREAKING CHANGE:` footer, optionally with `!` in the header (`feat!: ...`); either triggers a major release. There is no `break` type.
 - Branches: work on `develop`, which semantic-release publishes as prereleases. `release` is the main branch. A push to it builds Linux and Windows Tauri bundles and publishes a GitHub release. semantic-release writes the version into both `package.json` and `tauri.conf.json` via `scripts/set_version.ts`, so don't bump versions by hand.
 
 ### Commit messages

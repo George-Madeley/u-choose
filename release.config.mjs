@@ -9,7 +9,6 @@ export default {
       {
         preset: "conventionalCommits",
         releaseRules: [
-          { type: "break", scope: "*", release: "major" },
           { type: "feat", scope: "", release: "minor" },
           { type: "fix", scope: "", release: "patch" },
           { type: "revert", scope: "", release: "patch" },

@@ -19,7 +19,6 @@ const configuration: UserConfig = {
         "style",
         "test",
         "chore",
-        "break",
       ],
     ],
   },
