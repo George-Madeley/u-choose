@@ -15,6 +15,8 @@ services:
       # VS Code forwards the host Wayland socket and sets WAYLAND_DISPLAY and
       # XDG_RUNTIME_DIR. No GPU is passed through, so render in software.
       LIBGL_ALWAYS_SOFTWARE: "1"
+      # Keeps .claude.json, which is otherwise in the home folder, in the volume.
+      CLAUDE_CONFIG_DIR: /home/build/.claude
     user: build
     working_dir: /workspaces/u-choose
     command: sleep infinity
@@ -23,6 +25,9 @@ services:
       - type: bind
         source: ..
         target: /workspaces/u-choose
+
+      # Claude Code settings, sign-in, plugins and history
+      - claude:/home/build/.claude
 
       # Download caches
       - cargo_registry:/home/build/.cargo/registry
@@ -74,3 +79,4 @@ services:
 volumes:
   cargo_registry:
   cache:
+  claude:

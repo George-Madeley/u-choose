@@ -3,7 +3,8 @@
 # Two stages, both running as the non-root `build` user:
 #
 #   ci   Node, Rust and the Tauri system libraries: enough to validate and build.
-#   dev  Everything in `ci`, plus sudo, Java and interactive tools.
+#   dev  Everything in `ci`, plus sudo, Java, interactive tools and the tools that
+#        Claude Code uses.
 #
 #   docker build --target ci  -t u-choose:ci  .devcontainer
 #   docker build --target dev -t u-choose:dev .devcontainer
@@ -86,6 +87,12 @@ WORKDIR /workspaces/u-choose
 # ------------------------------------------------------------------------------
 FROM ci AS dev
 
+ARG CARGO_WATCH_VERSION=8.5.3
+ARG CLAUDE_CODE_VERSION=2.1.332
+ARG PLAYWRIGHT_MCP_VERSION=0.0.86
+ARG TYPESCRIPT_VERSION=5.9.3
+ARG TYPESCRIPT_LANGUAGE_SERVER_VERSION=6.1.0
+
 USER root
 
 # Java 21 runs the Firebase emulators.
@@ -115,6 +122,24 @@ RUN apt-get update \
 RUN echo 'build:build' | chpasswd \
     && usermod --append --groups sudo build
 
+# Claude Code and the tools its plugins and MCP servers run. They are owned by
+# root, so Claude Code cannot update itself: change the version above instead.
+# The VS Code extension bundles its own copy of Claude Code.
+#
+# Chromium and its system libraries are installed by the Playwright version that
+# the MCP server depends on, because each version needs its own browser build.
+ENV DISABLE_AUTOUPDATER=1 \
+    PLAYWRIGHT_BROWSERS_PATH=/opt/playwright
+RUN npm install --global \
+        "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}" \
+        "@playwright/mcp@${PLAYWRIGHT_MCP_VERSION}" \
+        "typescript@${TYPESCRIPT_VERSION}" \
+        "typescript-language-server@${TYPESCRIPT_LANGUAGE_SERVER_VERSION}" \
+    && node "$(npm root --global)/@playwright/mcp/node_modules/playwright/cli.js" \
+        install --with-deps chromium \
+    && npm cache clean --force \
+    && rm -rf /var/lib/apt/lists/*
+
 # Git reads the host's ~/.gitconfig (mounted at /etc/gitconfig.host) through the
 # system config, leaving ~/.gitconfig writable for VS Code.
 RUN git config --system include.path /etc/gitconfig.host \
@@ -134,10 +159,12 @@ RUN printf '%s\n' \
 # Create the named-volume mount points up front: new volumes copy their owner.
 RUN install -d -o build -g build \
         /home/build/.cache \
-        /home/build/.cargo/registry
+        /home/build/.cargo/registry \
+        /home/build/.claude
 
 USER build
 
-RUN rustup component add rust-analyzer rust-src
+RUN rustup component add rust-analyzer rust-src \
+    && cargo install --locked --version "${CARGO_WATCH_VERSION}" cargo-watch
 
 CMD ["sleep", "infinity"]
