@@ -28,6 +28,17 @@ Before each build or start, `initializeCommand` runs `.devcontainer/init-env.sh`
 
 The image seeds `~/.claude/.claude.json` with `hasCompletedOnboarding: true`, because with only a token Claude Code would otherwise show the login screen. A volume copies this seed only when it is first created. With an older volume, run `/login` once or add the key yourself. `claudeCode.disableLoginPrompt` stops the VS Code extension from asking to log in.
 
+## Remote Control
+
+[Remote Control](https://code.claude.com/docs/en/remote-control.md) runs sessions in the container that you drive from the Claude app's **Code** tab or from claude.ai/code. Each time the container starts, `postStartCommand` runs `.devcontainer/start-remote-control.sh`. That script starts `claude remote-control` in a detached tmux session called `remote-control`, with `acceptEdits` permissions and session names prefixed `u-choose`.
+
+- **Login.** Remote Control rejects the `setup-token` token ("requires a full-scope login token"). The script removes `CLAUDE_CODE_OAUTH_TOKEN` from the process's environment, so Claude Code uses the full login in the volume. If there is none, attach and run `env -u CLAUDE_CODE_OAUTH_TOKEN claude auth login`. The login is kept in the volume.
+- **First run.** Run `tmux attach -t remote-control` and answer `y` to "Enable Remote Control?". Press the spacebar to show a QR code. To detach, press Ctrl+B then D.
+- **Staying up.** `shutdownAction: none` keeps the container running after VS Code closes. Stop it with `docker compose -p u-choose stop` or from Docker. Rebooting the host stops it too, and Remote Control comes back the next time VS Code starts the container.
+- **Restarting.** If the server exits, for example after about 10 minutes offline, the tmux window drops to a shell. From a terminal outside tmux, run `tmux kill-session -t remote-control && bash .devcontainer/start-remote-control.sh`.
+- `/rc` inside an open session shares that one session instead. It also needs the full login, so start `claude` with `env -u CLAUDE_CODE_OAUTH_TOKEN`.
+- `screen` is installed too, for other long-running jobs.
+
 ## Plugins and MCP servers
 
 - Plugins are declared in `.claude/settings.json`. The first time Claude Code opens the trusted repo, it asks to add the marketplaces and install the plugins. They go into the volume, so this happens once.

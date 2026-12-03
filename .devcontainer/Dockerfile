@@ -106,7 +106,9 @@ RUN apt-get update \
         openjdk-21-jre-headless \
         procps \
         ripgrep \
+        screen \
         sudo \
+        tmux \
         vim-tiny \
     && rm -rf /var/lib/apt/lists/*
 

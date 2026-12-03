@@ -6,6 +6,8 @@
   "remoteUser": "build",
   "updateRemoteUserUID": false,
   "initializeCommand": "bash .devcontainer/init-env.sh",
+  "postStartCommand": "bash .devcontainer/start-remote-control.sh",
+  "shutdownAction": "none",
   "customizations": {
     "vscode": {
       "extensions": [
