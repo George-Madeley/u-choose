@@ -1,0 +1,36 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "u-choose",
+  "description": "Skills from other repositories, fetched by Claude Code at the commits pinned here. Update them with the /update-plugins skill.",
+  "owner": {
+    "name": "u-choose"
+  },
+  "plugins": [
+    {
+      "name": "react-router",
+      "description": "react-router-framework-mode skill from remix-run/agent-skills",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/remix-run/agent-skills.git",
+        "path": "skills",
+        "ref": "main",
+        "sha": "33578aae4aa36a90c9f8f602105a1ccb0f4efe45"
+      },
+      "strict": false,
+      "skills": ["./react-router-framework-mode"]
+    },
+    {
+      "name": "vercel-react",
+      "description": "react-best-practices skill from vercel-labs/agent-skills",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/vercel-labs/agent-skills.git",
+        "path": "skills",
+        "ref": "main",
+        "sha": "5a37a6329fbad3666c3207392a6a7c0110e92efb"
+      },
+      "strict": false,
+      "skills": ["./react-best-practices"]
+    }
+  ]
+}

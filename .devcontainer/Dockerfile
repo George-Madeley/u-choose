@@ -3,8 +3,8 @@
 # Two stages, both running as the non-root `build` user:
 #
 #   ci   Node, Rust and the Tauri system libraries: enough to validate and build.
-#   dev  Everything in `ci`, plus sudo, Java, interactive tools and the tools that
-#        Claude Code uses.
+#   dev  Everything in `ci`, plus sudo, Java, interactive tools and Claude Code
+#        with the programs its plugins and MCP servers run.
 #
 #   docker build --target ci  -t u-choose:ci  .devcontainer
 #   docker build --target dev -t u-choose:dev .devcontainer
@@ -122,24 +122,6 @@ RUN apt-get update \
 RUN echo 'build:build' | chpasswd \
     && usermod --append --groups sudo build
 
-# Claude Code and the tools its plugins and MCP servers run. They are owned by
-# root, so Claude Code cannot update itself: change the version above instead.
-# The VS Code extension bundles its own copy of Claude Code.
-#
-# Chromium and its system libraries are installed by the Playwright version that
-# the MCP server depends on, because each version needs its own browser build.
-ENV DISABLE_AUTOUPDATER=1 \
-    PLAYWRIGHT_BROWSERS_PATH=/opt/playwright
-RUN npm install --global \
-        "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}" \
-        "@playwright/mcp@${PLAYWRIGHT_MCP_VERSION}" \
-        "typescript@${TYPESCRIPT_VERSION}" \
-        "typescript-language-server@${TYPESCRIPT_LANGUAGE_SERVER_VERSION}" \
-    && node "$(npm root --global)/@playwright/mcp/node_modules/playwright/cli.js" \
-        install --with-deps chromium \
-    && npm cache clean --force \
-    && rm -rf /var/lib/apt/lists/*
-
 # Git reads the host's ~/.gitconfig (mounted at /etc/gitconfig.host) through the
 # system config, leaving ~/.gitconfig writable for VS Code.
 RUN git config --system include.path /etc/gitconfig.host \
@@ -156,11 +138,37 @@ RUN printf '%s\n' \
         'PROMPT_COMMAND="history -a"' \
         >> /etc/bash.bashrc
 
-# Create the named-volume mount points up front: new volumes copy their owner.
+# Claude Code, and the programs that the repo's plugins and MCP servers run
+# (see .claude/settings.json and .mcp.json). Root owns them, so Claude Code
+# cannot update itself: change the version above instead. The VS Code extension
+# runs its own bundled copy of Claude Code.
+#
+# Playwright installs Chromium and its system libraries itself, because each
+# version of the MCP server needs its own browser build.
+ENV DISABLE_AUTOUPDATER=1 \
+    PLAYWRIGHT_BROWSERS_PATH=/opt/playwright
+RUN npm install --global \
+        "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}" \
+        "@playwright/mcp@${PLAYWRIGHT_MCP_VERSION}" \
+        "typescript@${TYPESCRIPT_VERSION}" \
+        "typescript-language-server@${TYPESCRIPT_LANGUAGE_SERVER_VERSION}" \
+    && node "$(npm root --global)/@playwright/mcp/node_modules/playwright/cli.js" \
+        install --with-deps chromium \
+    && npm cache clean --force \
+    && rm -rf /var/lib/apt/lists/*
+
+# Create the named-volume mount points up front: a new volume copies the owner
+# and contents of its mount point. So the Claude Code volume starts with
+# onboarding marked as done, which sign-in through CLAUDE_CODE_OAUTH_TOKEN needs
+# to skip the login screen.
 RUN install -d -o build -g build \
         /home/build/.cache \
         /home/build/.cargo/registry \
-        /home/build/.claude
+        /home/build/.claude \
+        /home/build/.vscode-server \
+        /home/build/.vscode-server/extensions \
+    && echo '{"hasCompletedOnboarding": true}' > /home/build/.claude/.claude.json \
+    && chown build:build /home/build/.claude/.claude.json
 
 USER build
 

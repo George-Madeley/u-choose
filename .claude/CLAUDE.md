@@ -37,6 +37,14 @@ CI (`.github/workflows/validate.yml`, on PRs to `develop`/`release`) runs typech
 - **Path alias**: `~/*` → `frontend/src/*`.
 - `database.rules.json` currently has time-limited open read/write rules (test-mode style), not real security rules.
 
+## Claude Code tooling
+
+- **Plans** go in `.claude/docs/`, in a file named after what the plan does.
+- **Devcontainer**: one `dev` image with Claude Code, the Playwright MCP server, Chromium and the TypeScript language server installed and pinned in `.devcontainer/Dockerfile`. `~/.claude` (with `CLAUDE_CONFIG_DIR` pointing there) is the `claude` named volume, so sign-in state, installed plugins and chat history survive rebuilds. It is not shared with the host. Authentication uses `CLAUDE_CODE_OAUTH_TOKEN`, which `.devcontainer/init-env.sh` copies from the host environment into the git-ignored `.devcontainer/.env` before each start; see [devcontainer-claude-code.md](docs/devcontainer-claude-code.md).
+- **Project config**: everything else is in the repo. Plugins and their marketplaces (`enabledPlugins`, `extraKnownMarketplaces`), MCP approval and hooks are in `.claude/settings.json`, hook scripts in `.claude/hooks/` (Bash or TypeScript only), MCP servers in `.mcp.json`, and the repo's own skills (`gen-commit`, `gen-pr`, `update-plugins`) in `.claude/skills/`. The hooks block edits to `.env*`, lockfiles and generated files, and format and lint each edited file.
+- **Upstream skills** come from other repos through the repo's own plugin marketplace, `.claude/marketplace/.claude-plugin/marketplace.json`: each plugin fetches one skill folder from GitHub at a pinned commit (`git-subdir` source). The user-only `/update-plugins [plugin…]` skill moves those pins to the latest upstream commit and updates the other plugins. It shows the upstream changes and asks first. Its script is `.claude/skills/update-plugins/scripts/bump_pins.ts`. Don't edit the pins by hand. They load as `react-router:react-router-framework-mode` and `vercel-react:vercel-react-best-practices`. In the Vercel skill, ignore the `server-*`, Next.js and SWR rules: this is an SPA without a server.
+- Use Context7 for current library docs, and never send it secrets or private code. Use Playwright against `yarn dev` at `http://localhost:1420`.
+
 ## Conventions and release
 
 - Commits follow Conventional Commits, configured in `commitlint.config.ts`; there are no git hooks, so run `yarn commitlint --last` to check. Mark breaking changes with a `BREAKING CHANGE:` footer, optionally with `!` in the header (`feat!: ...`); either triggers a major release. There is no `break` type.

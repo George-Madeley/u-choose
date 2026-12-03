@@ -6,7 +6,7 @@ services:
       context: .
       target: dev
       args:
-        # Override in .devcontainer/.env if `id -u` / `id -g` are not 1000.
+        # From .devcontainer/.env, written by init-env.sh.
         BUILD_UID: ${BUILD_UID:-1000}
         BUILD_GID: ${BUILD_GID:-1000}
     image: u-choose:dev
@@ -17,6 +17,10 @@ services:
       LIBGL_ALWAYS_SOFTWARE: "1"
       # Keeps .claude.json, which is otherwise in the home folder, in the volume.
       CLAUDE_CONFIG_DIR: /home/build/.claude
+      # Claude Code signs in with this long-lived token, made by running
+      # `claude setup-token` on the host. init-env.sh copies it from the host
+      # environment into .devcontainer/.env.
+      CLAUDE_CODE_OAUTH_TOKEN: ${CLAUDE_CODE_OAUTH_TOKEN:-}
     user: build
     working_dir: /workspaces/u-choose
     command: sleep infinity
@@ -26,7 +30,8 @@ services:
         source: ..
         target: /workspaces/u-choose
 
-      # Claude Code settings, sign-in, plugins and history
+      # Claude Code settings, installed plugins, chat history and memory. A named
+      # volume, so it survives rebuilds; only `docker volume rm` removes it.
       - claude:/home/build/.claude
 
       # Download caches

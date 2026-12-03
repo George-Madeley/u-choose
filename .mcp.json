@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "playwright": {
+      "command": "playwright-mcp",
+      "args": ["--headless", "--isolated", "--browser", "chromium"]
+    },
+    "firebase": {
+      "command": "yarn",
+      "args": ["firebase", "mcp", "--only", "auth,database"]
+    },
+    "context7": {
+      "type": "http",
+      "url": "https://mcp.context7.com/mcp"
+    }
+  }
+}

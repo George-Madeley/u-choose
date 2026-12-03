@@ -1,0 +1,3 @@
+# Written by init-env.sh; holds CLAUDE_CODE_OAUTH_TOKEN
+.env
+.env.tmp

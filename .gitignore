@@ -43,3 +43,6 @@ out*.tsbuildinfo
 !.yarn/releases
 !.yarn/sdks
 !.yarn/versions
+
+# Playwright MCP output
+.playwright-mcp

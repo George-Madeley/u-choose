@@ -13,5 +13,11 @@
     "allowSyntheticDefaultImports": true,
     "forceConsistentCasingInFileNames": true
   },
-  "include": ["*.config.ts", "frontend/*.config.ts", "scripts"]
+  "include": [
+    "*.config.ts",
+    "frontend/*.config.ts",
+    "scripts",
+    ".claude/hooks",
+    ".claude/skills/*/scripts"
+  ]
 }

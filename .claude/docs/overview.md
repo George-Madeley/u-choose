@@ -31,6 +31,7 @@ Rules to design around (check the current Google Maps Platform terms):
 ### 2.2 Platform architecture
 
 - **Frontend:** the existing React Router (SPA) + MUI app, shared by web and mobile. Tauri is only a shell (Android/iOS/desktop). Design mobile-first. The current Toolpad `DashboardLayout` probably does not suit a swipe UI, so replace it for session screens.
+- **Planned migration:** replace MUI and Toolpad with HeroUI, then upgrade to React Router v8 (framework mode, SPA). The order matters: Toolpad 0.16 requires React Router 7. v8 also needs React 19.2.7 or later.
 - **Web hosting:** Firebase Hosting. This also serves the deep-link verification files (2.4).
 - **Backend:** Firebase. Auth, the Realtime Database for live session state, and **Cloud Functions** for:
   - the Places proxy
@@ -89,6 +90,8 @@ Each phase should end with something usable.
 
 ### Phase 0: Foundations
 
+- [ ] Migrate from MUI and Toolpad to HeroUI
+- [ ] Upgrade to React Router v8 (after Toolpad is removed)
 - [ ] Secure the database rules and set up the Firebase emulators for local development
 - [ ] Upgrade to the Blaze plan with budget alerts. Set up the Cloud Functions project (TypeScript)
 - [ ] Buy a domain and connect it to Firebase Hosting
